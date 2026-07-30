@@ -1,0 +1,8 @@
+# ---------- DEPENDENCIES ----------
+# flask      = Our web server (like opening a shop on the internet)
+# groq       = The AI API SDK (lets us talk to GPT-OSS 120B model)
+# python-dotenv = Reads our secret API key from the .env file
+
+flask==3.1.1
+groq==0.25.0
+python-dotenv==1.1.0

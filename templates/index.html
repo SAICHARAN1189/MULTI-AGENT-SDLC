@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Agent SDLC | AI-Powered Software Development</title>
+    <meta name="description" content="Automate the Software Development Lifecycle with 5 AI agents working collaboratively">
+    
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Marked.js — Converts markdown text to beautiful HTML -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+        /* ===== RESET & BASE ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #07070d;
+            color: #e4e4e7;
+            min-height: 100vh;
+        }
+
+        /* ===== BACKGROUND GRADIENT ===== */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 0%, rgba(88, 28, 135, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 100%, rgba(59, 130, 246, 0.1) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a78bfa, #818cf8, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+        .header p {
+            color: #71717a;
+            font-size: 1.05em;
+            font-weight: 300;
+        }
+
+        /* ===== INPUT SECTION ===== */
+        .input-section {
+            background: rgba(24, 24, 37, 0.7);
+            border: 1px solid rgba(63, 63, 70, 0.5);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 32px;
+            backdrop-filter: blur(12px);
+        }
+        .input-section label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: #a1a1aa;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        textarea {
+            width: 100%;
+            height: 110px;
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(63, 63, 70, 0.5);
+            background: rgba(9, 9, 11, 0.6);
+            color: #e4e4e7;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #818cf8;
+            box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.1);
+        }
+        textarea::placeholder { color: #52525b; }
+
+        /* ===== RUN BUTTON ===== */
+        .run-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 16px;
+            margin-top: 18px;
+            background: linear-gradient(135deg, #7c3aed, #6366f1, #3b82f6);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .run-btn:hover { 
+            transform: translateY(-1px);
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.3);
+        }
+        .run-btn:active { transform: translateY(0); }
+        .run-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-container {
+            display: none;
+            margin-bottom: 28px;
+        }
+        .progress-container.active { display: block; }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85em;
+            color: #a1a1aa;
+        }
+        .progress-bar-bg {
+            height: 6px;
+            background: rgba(63, 63, 70, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #7c3aed, #3b82f6);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        /* ===== AGENT CARDS ===== */
+        .agent-card {
+            background: rgba(24, 24, 37, 0.6);
+            border: 1px solid rgba(63, 63, 70, 0.4);
+            border-radius: 14px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            transition: all 0.3s;
+            backdrop-filter: blur(8px);
+        }
+        .agent-card:hover { border-color: rgba(129, 140, 248, 0.3); }
+        .agent-card.active { border-color: rgba(129, 140, 248, 0.5); }
+        .agent-card.done { border-color: rgba(74, 222, 128, 0.3); }
+
+        /* Card Header (clickable) */
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .card-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .agent-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+        }
+        .agent-1 .agent-icon { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+        .agent-2 .agent-icon { background: linear-gradient(135deg, #2563eb, #60a5fa); }
+        .agent-3 .agent-icon { background: linear-gradient(135deg, #059669, #34d399); }
+        .agent-4 .agent-icon { background: linear-gradient(135deg, #d97706, #fbbf24); }
+        .agent-5 .agent-icon { background: linear-gradient(135deg, #dc2626, #f87171); }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 1em;
+            color: #e4e4e7;
+        }
+        .card-role {
+            font-size: 0.8em;
+            color: #71717a;
+            margin-top: 2px;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 500;
+        }
+        .status-waiting { background: rgba(63, 63, 70, 0.5); color: #71717a; }
+        .status-running { 
+            background: rgba(129, 140, 248, 0.15); 
+            color: #818cf8;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        .status-done { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
+        .status-error { background: rgba(248, 113, 113, 0.15); color: #f87171; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Expand Arrow */
+        .expand-arrow {
+            color: #52525b;
+            transition: transform 0.3s;
+            font-size: 14px;
+        }
+        .agent-card.expanded .expand-arrow { transform: rotate(180deg); }
+
+        /* Card Body (collapsible) */
+        .card-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+        .agent-card.expanded .card-body {
+            max-height: 5000px;
+        }
+        .card-content {
+            padding: 0 22px 22px;
+            border-top: 1px solid rgba(63, 63, 70, 0.3);
+        }
+
+        /* ===== MARKDOWN RENDERED OUTPUT ===== */
+        .card-content .md-output {
+            font-size: 0.9em;
+            line-height: 1.7;
+            color: #d4d4d8;
+        }
+        .md-output h1 {
+            font-size: 1.4em;
+            color: #a78bfa;
+            margin: 20px 0 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(63, 63, 70, 0.4);
+        }
+        .md-output h2 {
+            font-size: 1.2em;
+            color: #818cf8;
+            margin: 18px 0 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid rgba(63, 63, 70, 0.3);
+        }
+        .md-output h3 {
+            font-size: 1.05em;
+            color: #60a5fa;
+            margin: 14px 0 6px;
+        }
+        .md-output p { margin: 8px 0; }
+        .md-output ul, .md-output ol {
+            margin: 8px 0;
+            padding-left: 24px;
+        }
+        .md-output li { margin: 4px 0; }
+        .md-output strong { color: #e4e4e7; }
+        .md-output code {
+            background: rgba(63, 63, 70, 0.4);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.88em;
+            color: #a78bfa;
+            font-family: 'Courier New', monospace;
+        }
+        .md-output pre {
+            background: rgba(9, 9, 11, 0.8);
+            border: 1px solid rgba(63, 63, 70, 0.4);
+            border-radius: 10px;
+            padding: 16px;
+            margin: 12px 0;
+            overflow-x: auto;
+        }
+        .md-output pre code {
+            background: none;
+            padding: 0;
+            color: #d4d4d8;
+            font-size: 0.85em;
+            line-height: 1.6;
+        }
+        .md-output table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 0.88em;
+        }
+        .md-output th {
+            background: rgba(63, 63, 70, 0.3);
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            color: #a1a1aa;
+            border-bottom: 1px solid rgba(63, 63, 70, 0.5);
+        }
+        .md-output td {
+            padding: 8px 14px;
+            border-bottom: 1px solid rgba(63, 63, 70, 0.2);
+        }
+        .md-output blockquote {
+            border-left: 3px solid #818cf8;
+            padding: 8px 16px;
+            margin: 10px 0;
+            background: rgba(129, 140, 248, 0.05);
+            border-radius: 0 6px 6px 0;
+            color: #a1a1aa;
+        }
+        .md-output hr {
+            border: none;
+            border-top: 1px solid rgba(63, 63, 70, 0.3);
+            margin: 16px 0;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            color: #3f3f46;
+            font-size: 0.85em;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            .container { padding: 20px 16px; }
+            .header h1 { font-size: 1.8em; }
+            .card-header { padding: 14px 16px; }
+            .card-content { padding: 0 16px 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Multi-Agent SDLC</h1>
+            <p>Describe your software idea and let 5 AI agents automate the development lifecycle</p>
+        </header>
+
+        <!-- Input Section -->
+        <section class="input-section">
+            <label for="ideaInput">Your Software Idea</label>
+            <textarea id="ideaInput" placeholder="Example: Build me a task management app with user authentication, team workspaces, task assignment, deadline reminders, and a dashboard with analytics..."></textarea>
+            <button class="run-btn" id="runBtn" onclick="runPipeline()">
+                <span id="btnIcon">&#9654;</span>
+                <span id="btnText">Run Pipeline</span>
+            </button>
+        </section>
+
+        <!-- Progress Bar -->
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-header">
+                <span id="progressLabel">Starting pipeline...</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- Agent Cards -->
+        <div id="agentCards">
+            <!-- Agent 1 -->
+            <div class="agent-card agent-1" id="card-requirements" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="agent-icon">1</div>
+                        <div>
+                            <div class="card-title">Requirements Analysis</div>
+                            <div class="card-role">Senior Requirements Analyst</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <span class="status-badge status-waiting" id="badge-requirements">Waiting</span>
+                        <span class="expand-arrow">&#9660;</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="card-content">
+                        <div class="md-output" id="result-requirements"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agent 2 -->
+            <div class="agent-card agent-2" id="card-design" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="agent-icon">2</div>
+                        <div>
+                            <div class="card-title">System Design</div>
+                            <div class="card-role">System Architect</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <span class="status-badge status-waiting" id="badge-design">Waiting</span>
+                        <span class="expand-arrow">&#9660;</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="card-content">
+                        <div class="md-output" id="result-design"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agent 3 -->
+            <div class="agent-card agent-3" id="card-code" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="agent-icon">3</div>
+                        <div>
+                            <div class="card-title">Code Generation</div>
+                            <div class="card-role">Senior Developer</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <span class="status-badge status-waiting" id="badge-code">Waiting</span>
+                        <span class="expand-arrow">&#9660;</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="card-content">
+                        <div class="md-output" id="result-code"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agent 4 -->
+            <div class="agent-card agent-4" id="card-testing" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="agent-icon">4</div>
+                        <div>
+                            <div class="card-title">Testing & QA</div>
+                            <div class="card-role">QA Engineer</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <span class="status-badge status-waiting" id="badge-testing">Waiting</span>
+                        <span class="expand-arrow">&#9660;</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="card-content">
+                        <div class="md-output" id="result-testing"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agent 5 -->
+            <div class="agent-card agent-5" id="card-review" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="agent-icon">5</div>
+                        <div>
+                            <div class="card-title">Code Review</div>
+                            <div class="card-role">Senior Code Reviewer</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <span class="status-badge status-waiting" id="badge-review">Waiting</span>
+                        <span class="expand-arrow">&#9660;</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="card-content">
+                        <div class="md-output" id="result-review"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            Multi-Agent SDLC &mdash; Built with Python, Flask & GPT-OSS 120B
+        </footer>
+    </div>
+
+    <script>
+        // ===== TOGGLE CARD (expand/collapse) =====
+        function toggleCard(card) {
+            // Only toggle if the card has results
+            const agentKey = card.id.replace("card-", "");
+            const resultDiv = document.getElementById(`result-${agentKey}`);
+            if (!resultDiv.innerHTML) return; // Don't expand empty cards
+            
+            card.classList.toggle("expanded");
+        }
+
+        // ===== SET AGENT STATUS =====
+        function setStatus(agentKey, status) {
+            const badge = document.getElementById(`badge-${agentKey}`);
+            const card = document.getElementById(`card-${agentKey}`);
+            
+            // Remove old status classes
+            badge.className = "status-badge";
+            card.classList.remove("active", "done");
+            
+            switch(status) {
+                case "waiting":
+                    badge.classList.add("status-waiting");
+                    badge.textContent = "Waiting";
+                    break;
+                case "running":
+                    badge.classList.add("status-running");
+                    badge.textContent = "Running...";
+                    card.classList.add("active");
+                    break;
+                case "done":
+                    badge.classList.add("status-done");
+                    badge.textContent = "Complete";
+                    card.classList.add("done");
+                    break;
+                case "error":
+                    badge.classList.add("status-error");
+                    badge.textContent = "Error";
+                    break;
+            }
+        }
+
+        // ===== UPDATE PROGRESS BAR =====
+        function updateProgress(step, total, label) {
+            const percent = Math.round((step / total) * 100);
+            document.getElementById("progressFill").style.width = `${percent}%`;
+            document.getElementById("progressPercent").textContent = `${percent}%`;
+            document.getElementById("progressLabel").textContent = label;
+        }
+
+        // ===== MAIN: RUN PIPELINE =====
+        async function runPipeline() {
+            const idea = document.getElementById("ideaInput").value.trim();
+            if (!idea) {
+                alert("Please describe your software idea first!");
+                return;
+            }
+
+            // Disable button
+            const btn = document.getElementById("runBtn");
+            btn.disabled = true;
+            document.getElementById("btnText").textContent = "Running Pipeline...";
+
+            // Show progress bar
+            const progressContainer = document.getElementById("progressContainer");
+            progressContainer.classList.add("active");
+
+            // Reset all cards
+            const agents = ["requirements", "design", "code", "testing", "review"];
+            const agentLabels = [
+                "Agent 1: Analyzing requirements...",
+                "Agent 2: Designing system architecture...",
+                "Agent 3: Generating code...",
+                "Agent 4: Running tests & QA...",
+                "Agent 5: Final code review..."
+            ];
+            agents.forEach(agent => {
+                setStatus(agent, "waiting");
+                document.getElementById(`result-${agent}`).innerHTML = "";
+                document.getElementById(`card-${agent}`).classList.remove("expanded");
+            });
+
+            // Simulate progress while waiting for API response
+            // The API runs all 5 agents at once, so we simulate step-by-step progress
+            let currentStep = 0;
+            const progressInterval = setInterval(() => {
+                if (currentStep < agents.length) {
+                    // Mark previous agent as done
+                    if (currentStep > 0) {
+                        setStatus(agents[currentStep - 1], "done");
+                    }
+                    // Mark current agent as running
+                    setStatus(agents[currentStep], "running");
+                    updateProgress(currentStep, agents.length, agentLabels[currentStep]);
+                    currentStep++;
+                }
+            }, 15000); // Each agent takes ~15 seconds
+
+            try {
+                // Send request to Flask backend
+                const response = await fetch("/api/run-pipeline", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ idea: idea })
+                });
+
+                const data = await response.json();
+                clearInterval(progressInterval);
+
+                if (data.success) {
+                    // Render each agent's markdown output as HTML
+                    agents.forEach((agent, index) => {
+                        setStatus(agent, "done");
+                        
+                        // Use marked.js to convert markdown → HTML
+                        const htmlContent = marked.parse(data.results[agent]);
+                        document.getElementById(`result-${agent}`).innerHTML = htmlContent;
+                    });
+
+                    // Update progress to 100%
+                    updateProgress(5, 5, "Pipeline complete!");
+
+                    // Auto-expand first card
+                    document.getElementById("card-requirements").classList.add("expanded");
+                } else {
+                    alert("Error: " + data.error);
+                    agents.forEach(agent => setStatus(agent, "error"));
+                }
+            } catch (error) {
+                clearInterval(progressInterval);
+                alert("Connection error: " + error.message);
+                agents.forEach(agent => setStatus(agent, "error"));
+            }
+
+            // Re-enable button
+            btn.disabled = false;
+            document.getElementById("btnText").textContent = "Run Pipeline";
+        }
+    </script>
+</body>
+</html>
